@@ -638,3 +638,15 @@ test_that("full Bayesian partial correlations use partial_bayesian (#301)", {
   expect_equal(out$rho[1], ref$rho, tolerance = 1e-8)
   expect_true(attributes(out)$partial)
 })
+
+test_that("multilevel Kendall reports the Kendall method and tau (#225)", {
+  set.seed(1)
+  d <- data.frame(
+    a = rnorm(40),
+    b = rnorm(40),
+    s = factor(rep(1:8, each = 5))
+  )
+  out <- suppressMessages(correlation(d, method = "kendall", multilevel = TRUE))
+  expect_identical(out$Method, "Kendall correlation")
+  expect_true("tau" %in% names(out))
+})
