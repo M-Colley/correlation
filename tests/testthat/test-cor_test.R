@@ -417,3 +417,14 @@ test_that("cor_test 2 valid observations", {
   )))
   expect_true(is.na(out$r))
 })
+
+test_that("biserial correlation ignores NA in the continuous variable (#372)", {
+  df <- data.frame(
+    continuous = c(1, -2, -2, 0, -2, 1, NA, 1, 1, -1, 2, 1, 1, -3, 2, 2, 1, 2, 2, -2),
+    binary = rep(c(0, 1), 10)
+  )
+  out <- cor_test(df, "continuous", "binary", method = "biserial")
+  complete <- df[!is.na(df$continuous), ]
+  out_complete <- cor_test(complete, "continuous", "binary", method = "biserial")
+  expect_equal(out$rho, out_complete$rho)
+})
